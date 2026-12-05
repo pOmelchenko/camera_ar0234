@@ -394,6 +394,50 @@ class InstallerTest(unittest.TestCase):
             self.install(replace=True)
         self.assertEqual(before, self.snapshot())
 
+    def test_complete_replacement_retires_camera_variants_and_cci_overlay_together(self):
+        power = self.overlay("old-cam3-power", """&{/} {
+            old_supply: old-cam3-supply { compatible = "regulator-fixed"; };
+        };""")
+        old = self.old_camera("cam3", "21", """&cci1_i2c1 {
+            previous@21 { vana-supply = <&old_supply>; };
+        };""")
+        clock = self.overlay("cci1-100khz", "&cci1_i2c1 { clock-frequency = <100000>; };")
+        alternate_camera = self.catalog / "standalone-cam3.dtbo"
+        shutil.copyfile(self.esp / old[1:], alternate_camera)
+        standby = "/" + alternate_camera.relative_to(self.esp).as_posix()
+        unrelated = self.overlay("display-unused", '&{/} { panel { compatible = "btt,panel"; }; };')
+        self.stock.write_text(self.original + f"devicetree-overlay {power} {old} {clock}\n")
+        recovery = self.stock.with_name("recovery.conf")
+        recovery.write_text(self.original + f"devicetree-overlay {power} {standby} {clock}\n")
+        old_bytes = {profile: (self.esp / profile[1:]).read_bytes() for profile in (power, old, clock, standby)}
+
+        rename = self.installer.os.replace
+
+        def interrupted(src, dst):
+            if Path(src) == self.esp / clock[1:]:
+                raise OSError("power loss before retiring the clock overlay")
+            return rename(src, dst)
+
+        with patch.object(self.installer.os, "replace", side_effect=interrupted), self.assertRaises(OSError):
+            self.install("cam3", replace=True)
+        with patch("builtins.input", side_effect=AssertionError):
+            self.install("cam3")
+
+        for profile, data in old_bytes.items():
+            self.assertFalse((self.esp / profile[1:]).exists())
+            self.assertEqual((self.esp / (profile[1:] + ".disabled")).read_bytes(), data)
+        self.assertTrue((self.esp / unrelated[1:]).is_file())
+        saved = self.installer.fields(recovery.read_text().splitlines(), "devicetree-overlay")[0]
+        self.assertEqual([(self.esp / profile[1:]).read_bytes() for profile in saved],
+                         [old_bytes[power], old_bytes[standby], old_bytes[clock]])
+        self.assertFalse(self.installer.exists(self.root / "current.dtb", "/cci1/bus1/previous@21"))
+        active = sorted(self.catalog.glob("*.dtbo"))
+        regenerated = self.root / "regenerated.dtb"
+        subprocess.run(["fdtoverlay", "-i", self.images / "board.dtb", "-o", regenerated, *active], check=True)
+        self.assertFalse(self.installer.exists(regenerated, "/cci1/bus1/previous@21"))
+        self.assertFalse(self.installer.exists(regenerated, "/old-cam3-supply"))
+        self.assertFalse(self.install("cam3")[1])
+
     def test_retires_catalog_after_interruption_on_retry(self):
         old = self.old_camera()
         self.stock.write_text(self.original + f"devicetree-overlay {old}\n")
