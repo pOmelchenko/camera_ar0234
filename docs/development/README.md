@@ -34,3 +34,11 @@
 Хронология остаётся в Git; даты и версии сохраняются у источников и результатов.
 Тяжёлые кадры, логи, сборки и зависимости не входят в Git: здесь достаточно
 компактного результата со ссылкой и хешем внешнего артефакта.
+
+## Qualification issues
+
+- Installer and direct capture · [#4](https://github.com/pOmelchenko/camera_ar0234/issues/4)
+- Trigger and strobe · [#5](https://github.com/pOmelchenko/camera_ar0234/issues/5)
+
+Check the linked issues for scope, prerequisites and current decisions.
+Only the documented test configuration carries a hardware result.
