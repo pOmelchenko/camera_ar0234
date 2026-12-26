@@ -19,24 +19,41 @@ class CameraAssemblyTests(unittest.TestCase):
         with ZipFile(FREECAD / "DECXIN-3478V1_assembly.FCStd") as archive:
             cls.document = ElementTree.fromstring(archive.read("Document.xml"))
 
-    def test_solder_mask_openings_survive_assembly_export(self):
-        def opening_counts(step):
-            # Each KiCad mask is a single open shell. Its face has one
-            # outer boundary and one inner boundary per opening.
-            faces = re.findall(rb"OPEN_SHELL\s*\('[^']*',\s*\((#\d+)\)\)", step)
-            self.assertEqual(len(faces), 2, "Expected front and back solder masks")
-            counts = []
-            for face in faces:
-                match = re.search(face + rb"\s*=\s*ADVANCED_FACE\s*\('[^']*',\s*\(([^)]+)\)", step)
-                self.assertIsNotNone(match)
-                counts.append(match[1].count(b"#") - 1)
-            self.assertGreater(min(counts), 0)
-            return sorted(counts)
+    def test_mask_and_silkscreen_survive_assembly_export(self):
+        def layer_profile(step):
+            # Follow each open face to its plane origin in the exported PCB.
+            faces = re.findall(rb"OPEN_SHELL\('[^']*',\s*\((#\d+)\)\)", step)
+            planes = dict(re.findall(rb"(#\d+)\s*=\s*PLANE\('[^']*',\s*(#\d+)\)", step))
+            origins = dict(re.findall(
+                rb"(#\d+)\s*=\s*AXIS2_PLACEMENT_3D\('[^']*',\s*(#\d+),", step
+            ))
+            heights = dict(re.findall(
+                rb"(#\d+)\s*=\s*CARTESIAN_POINT\('[^']*',\s*\([^,)]+,[^,)]+,([^)]+)\)\)", step
+            ))
+            layers = {}
+            open_faces = set(faces)
+            for face, bounds, plane in re.findall(
+                rb"(#\d+)\s*=\s*ADVANCED_FACE\('[^']*',\s*\(([^)]+)\),\s*(#\d+),", step
+            ):
+                if face in open_faces:
+                    z = float(heights[origins[planes[plane]]])
+                    layers.setdefault(z, []).append(bounds.count(b"#") - 1)
+
+            # From back to front, the two masks sit between the two ink layers.
+            # Each mask has one face with openings for the pads and holes.
+            self.assertEqual(sum(map(len, layers.values())), len(faces))
+            self.assertEqual(len(layers), 4, "Expected mask and silkscreen on each side")
+            profile = [sorted(layers[z]) for z in sorted(layers)]
+            for mask in profile[1:3]:
+                self.assertEqual(len(mask), 1)
+                self.assertGreater(mask[0], 0)
+            return profile
 
         board = (STEP / "pcb.step").read_bytes()
         self.assertEqual(board.count(b"PRODUCT('DECXIN-3478V1_soldermask'"), 2)
+        self.assertEqual(board.count(b"PRODUCT('DECXIN-3478V1_silkscreen'"), 2)
         assembly = (STEP / "DECXIN-3478V1_assembly.step").read_bytes()
-        self.assertEqual(opening_counts(assembly), opening_counts(board))
+        self.assertEqual(layer_profile(assembly), layer_profile(board))
 
     def test_pcb_snapshot_matches_kicad_export(self):
         digest = self.document.find(

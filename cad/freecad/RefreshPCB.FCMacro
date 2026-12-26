@@ -14,7 +14,8 @@ def read_board(path):
         parts = Import.insert(str(path), temp.Name)
         temp.recompute()
         colours = {obj.Name: rgb for obj, rgb in parts}
-        shapes, faces, mask_heights = [], [], []
+        shapes, faces = [], []
+        mask_heights, silk_heights = [], set()
 
         def collect(obj, parent):
             if obj.TypeId == "App::Part":
@@ -23,14 +24,19 @@ def read_board(path):
                 return
             shape = obj.Shape.copy()
             shape.Placement = parent.multiply(shape.Placement)
-            # KiCad exports each mask as one open planar shell. FreeCAD may
-            # add a numeric suffix to the second instance of the same label.
-            if obj.Label.rstrip("0123456789").endswith("_soldermask"):
+            # FreeCAD numbers repeated labels. Each mask is one face, while
+            # disconnected silkscreen strokes have separate planar faces.
+            label = obj.Label.rstrip("0123456789")
+            if label.endswith(("_soldermask", "_silkscreen")):
                 if (shape.ShapeType not in ("Face", "Shell") or len(shape.Faces) != 1
                         or not isinstance(shape.Faces[0].Surface, Part.Plane)
                         or shape.BoundBox.ZLength > 1e-6):
-                    raise ValueError("Unexpected solder mask geometry on " + obj.Label)
-                mask_heights.append(shape.BoundBox.ZMin)
+                    raise ValueError("Expected a flat board surface on " + obj.Label)
+                height = round(shape.Faces[0].CenterOfMass.z, 6)
+                if label.endswith("_soldermask"):
+                    mask_heights.append(height)
+                else:
+                    silk_heights.add(height)
             elif not shape.Solids or not all(s.isClosed() for s in shape.Shells):
                 raise ValueError("Expected closed solids on " + obj.Label)
             palette = colours[obj.Name]
@@ -43,8 +49,11 @@ def read_board(path):
 
         for root in temp.RootObjects:
             collect(root, App.Placement())
-        if len(mask_heights) != 2 or abs(mask_heights[0] - mask_heights[1]) < 1e-6:
+        if len(mask_heights) != 2 or mask_heights[0] == mask_heights[1]:
             raise ValueError("Export both solder masks from KiCad with --include-soldermask.")
+        if (len(silk_heights) != 2 or min(silk_heights) >= min(mask_heights)
+                or max(silk_heights) <= max(mask_heights)):
+            raise ValueError("Export silkscreen on both sides with --include-silkscreen.")
         board = Part.makeCompound(shapes)
         if len(board.Solids) < 2 or not board.isValid():
             raise ValueError("Export a solid PCB with components and pads from KiCad.")

@@ -35,8 +35,9 @@
 For enclosure layout, download the [complete camera STEP](cad/step/DECXIN-3478V1_assembly.step).
 For editing, keep the [CAD directory](cad/) together. KiCad owns the board
 and electronics. FreeCAD combines their STEP export with the mechanical parts.
-The [board](cad/step/pcb.step) and complete STEP include the front and back
-solder masks. Enable surface import and face colours in your STEP viewer.
+The [board](cad/step/pcb.step) and complete STEP show the dark solder mask
+and white silkscreen on both sides. Enable surfaces and face colours in
+your STEP viewer to see both layers.
 
 | Component | Editable source | STEP |
 | --- | --- | --- |
