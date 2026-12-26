@@ -45,7 +45,7 @@ def read_board(path):
 def refresh(doc):
     if not doc or not doc.FileName or not hasattr(doc.getObject("PCB"), "SourceSHA256"):
         raise ValueError("Activate DECXIN-3478V1_assembly.FCStd first.")
-    path = Path(doc.FileName).with_name("pcb.step")
+    path = Path(doc.FileName).parent.parent / "step" / "pcb.step"
     digest = sha256(path.read_bytes()).hexdigest()
     try:
         board, colours = read_board(path)

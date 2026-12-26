@@ -284,7 +284,7 @@
 			(uuid "dab975c8-9544-497c-8266-1cf96b474de5")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/models/AR0234_envelope.step"
+		(model "${KIPRJMOD}/../step/components/AR0234_envelope.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2650,7 +2650,7 @@
 			(uuid "6bc34498-1333-42b0-ae13-7b02a67d5dc2")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/models/FPC_22P_P0.5.step"
+		(model "${KIPRJMOD}/../step/components/FPC_22P_P0.5.step"
 			(offset
 				(xyz 0 0 0)
 			)

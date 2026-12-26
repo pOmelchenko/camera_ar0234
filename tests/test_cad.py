@@ -7,13 +7,16 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 
 
-MODELS = Path(__file__).resolve().parents[1] / "cad" / "models"
+CAD = Path(__file__).resolve().parents[1] / "cad"
+KICAD = CAD / "kicad"
+FREECAD = CAD / "freecad"
+STEP = CAD / "step"
 
 
 class CameraAssemblyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with ZipFile(MODELS / "DECXIN-3478V1_assembly.FCStd") as archive:
+        with ZipFile(FREECAD / "DECXIN-3478V1_assembly.FCStd") as archive:
             cls.document = ElementTree.fromstring(archive.read("Document.xml"))
 
     def test_pcb_snapshot_matches_kicad_export(self):
@@ -23,8 +26,8 @@ class CameraAssemblyTests(unittest.TestCase):
         self.assertIsNotNone(digest)
         self.assertEqual(
             digest.get("value"),
-            sha256((MODELS / "pcb.step").read_bytes()).hexdigest(),
-            "Run cad/RefreshPCB.FCMacro and save the assembly after re-exporting pcb.step",
+            sha256((STEP / "pcb.step").read_bytes()).hexdigest(),
+            "Run cad/freecad/RefreshPCB.FCMacro and save the assembly after re-exporting pcb.step",
         )
 
     def test_mechanical_links_are_relative_and_share_the_fastener(self):
@@ -35,17 +38,28 @@ class CameraAssemblyTests(unittest.TestCase):
              "Holder_screw.FCStd", "Holder_screw.FCStd"],
         )
         for link in links:
-            source = MODELS / link.get("file")
+            source = FREECAD / link.get("file")
             with self.subTest(source=source.name), ZipFile(source) as archive:
                 part = ElementTree.fromstring(archive.read("Document.xml"))
                 objects = part.findall("./Objects/Object")
                 self.assertIn(link.get("name"), {obj.get("name") for obj in objects})
-                self.assertTrue(source.with_suffix(".step").is_file())
+                self.assertTrue((STEP / (source.stem + ".step")).is_file())
 
     def test_camera_board_excludes_freecad_assembly_and_mechanics(self):
-        board = (MODELS.parent / "DECXIN-3478V1.kicad_pcb").read_text(encoding="utf-8")
+        board = (KICAD / "DECXIN-3478V1.kicad_pcb").read_text(encoding="utf-8")
         models = {Path(path).stem for path in re.findall(r'\(model\s+"([^"]+)"', board)}
         self.assertIn("AR0234_envelope", models)
         self.assertIn("FPC_22P_P0.5", models)
-        mechanical = {path.stem for path in MODELS.glob("*.FCStd")}
+        mechanical = {path.stem for path in FREECAD.glob("*.FCStd")}
         self.assertFalse(models & mechanical, "Mechanical parts belong in the FreeCAD assembly")
+
+    def test_project_models_resolve_from_the_kicad_directory(self):
+        files = [KICAD / "DECXIN-3478V1.kicad_pcb", *KICAD.glob("DECXIN.pretty/*.kicad_mod")]
+        for source in files:
+            text = source.read_text(encoding="utf-8")
+            for path in re.findall(r'\(model\s+"\$\{KIPRJMOD\}/([^"]+)"', text):
+                with self.subTest(source=source.name, model=path):
+                    self.assertTrue((KICAD / path).is_file())
+        carrier = KICAD / "DECXIN.pretty" / "DECXIN-3478V1_Mount_4mm.kicad_mod"
+        self.assertIn("${KIPRJMOD}/../step/DECXIN-3478V1_assembly.step",
+                      carrier.read_text(encoding="utf-8"))

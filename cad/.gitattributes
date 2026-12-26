@@ -1,2 +1,2 @@
-models/*.step binary
-models/*.FCStd binary
+step/**/*.step binary
+freecad/*.FCStd binary

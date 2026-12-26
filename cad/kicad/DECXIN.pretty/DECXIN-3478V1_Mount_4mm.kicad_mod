@@ -20,5 +20,5 @@
 (fp_line(start 0 13)(end 0 15)(stroke(width .12)(type solid))(layer "F.Fab"))
 (fp_line(start 0 15)(end -0.7 14.3)(stroke(width .12)(type solid))(layer "F.Fab"))
 (fp_line(start 0 15)(end 0.7 14.3)(stroke(width .12)(type solid))(layer "F.Fab"))
-(model "${KIPRJMOD}/models/DECXIN-3478V1_assembly.step"(offset(xyz 0 0 4))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
+(model "${KIPRJMOD}/../step/DECXIN-3478V1_assembly.step"(offset(xyz 0 0 4))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
 )

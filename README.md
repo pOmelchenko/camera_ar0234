@@ -32,17 +32,17 @@
 
 ## CAD and KiCad
 
-For enclosure layout, download the [complete camera STEP](cad/models/DECXIN-3478V1_assembly.step).
+For enclosure layout, download the [complete camera STEP](cad/step/DECXIN-3478V1_assembly.step).
 For editing, keep the [CAD directory](cad/) together. KiCad owns the board
 and electronics. FreeCAD combines their STEP export with the mechanical parts.
 
 | Component | Editable source | STEP |
 | --- | --- | --- |
-| PCB, sensor and electronics | [KiCad project](cad/DECXIN-3478V1.kicad_pro) · [PCB](cad/DECXIN-3478V1.kicad_pcb) · [External contacts](cad/DECXIN-3478V1.kicad_sch) | [Board](cad/models/pcb.step) |
-| M12 holder | [FreeCAD](cad/models/M12_holder.FCStd) | [Holder](cad/models/M12_holder.step) |
-| 200° lens | [FreeCAD](cad/models/Fisheye_200deg.FCStd) | [Lens](cad/models/Fisheye_200deg.step) |
-| Screw and washer | [FreeCAD](cad/models/Holder_screw.FCStd) | [Fastener](cad/models/Holder_screw.step) |
-| Complete camera | [FreeCAD assembly](cad/models/DECXIN-3478V1_assembly.FCStd) | [Assembly](cad/models/DECXIN-3478V1_assembly.step) |
+| PCB, sensor and electronics | [KiCad project](cad/kicad/DECXIN-3478V1.kicad_pro) · [PCB](cad/kicad/DECXIN-3478V1.kicad_pcb) · [External contacts](cad/kicad/DECXIN-3478V1.kicad_sch) | [Board](cad/step/pcb.step) |
+| M12 holder | [FreeCAD](cad/freecad/M12_holder.FCStd) | [Holder](cad/step/M12_holder.step) |
+| 200° lens | [FreeCAD](cad/freecad/Fisheye_200deg.FCStd) | [Lens](cad/step/Fisheye_200deg.step) |
+| Screw and washer | [FreeCAD](cad/freecad/Holder_screw.FCStd) | [Fastener](cad/step/Holder_screw.step) |
+| Complete camera | [FreeCAD assembly](cad/freecad/DECXIN-3478V1_assembly.FCStd) | [Assembly](cad/step/DECXIN-3478V1_assembly.step) |
 
 These are estimates from seller material. The internal circuit and routing
 are unknown. See the [refresh instructions and model limits](cad/README.md)
