@@ -30,6 +30,23 @@
 120 кадр/с — заявленная возможность сенсора и модуля; фактические режимы
 зависят от числа линий, драйвера и приёмника SBC.
 
+## CAD and KiCad
+
+Use the **DECXIN-3478V1 with the 200° lens** for preliminary enclosure and
+carrier layout. The assembly includes the estimated M12 holder and lens,
+the 22-contact MIPI connector, mounting hardware and rear components.
+
+| Task | File |
+| --- | --- |
+| Import the complete camera into a mechanical assembly | [STEP](cad/models/DECXIN-3478V1_assembly.step) |
+| Inspect or hide individual parts | [FreeCAD](cad/models/DECXIN-3478V1_assembly.FCStd) |
+| Edit the component placement or inspect J1 and J2 | [KiCad project](cad/DECXIN-3478V1.kicad_pro) · [PCB](cad/DECXIN-3478V1.kicad_pcb) · [Interface schematic](cad/DECXIN-3478V1.kicad_sch) |
+
+Keep the [complete CAD directory](cad/) together when opening KiCad.
+These files reconstruct the module from the seller drawing and photographs.
+The internal circuit and routing are unknown. Check the [dimensions,
+assumptions and carrier footprint](cad/README.md) before using the model.
+
 ## Найти нужное
 
 | Задача | Документ |
@@ -55,6 +72,7 @@ cd camera_ar0234
 ```
 
 ```text
+cad/            FreeCAD, STEP and KiCad layout reference
 docs/
   reference/    характеристики, распиновка, драйверы
   vendor/       оригинальные файлы, происхождение и SHA-256
