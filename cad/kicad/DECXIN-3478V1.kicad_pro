@@ -1,0 +1,28 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_copper_edge_clearance": 0.2
+      }
+    }
+  },
+  "meta": {
+    "filename": "DECXIN-3478V1.kicad_pro",
+    "version": 1
+  },
+  "boards": [],
+  "sheets": [
+    [
+      "2a4f9f9e-d38d-57b9-8e87-d772ae90bd8c",
+      ""
+    ]
+  ],
+  "libraries": {
+    "pinned_footprint_libs": [
+      "DECXIN"
+    ],
+    "pinned_symbol_libs": [
+      "DECXIN"
+    ]
+  }
+}
