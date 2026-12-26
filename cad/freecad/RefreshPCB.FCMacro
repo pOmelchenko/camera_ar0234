@@ -14,7 +14,7 @@ def read_board(path):
         parts = Import.insert(str(path), temp.Name)
         temp.recompute()
         colours = {obj.Name: rgb for obj, rgb in parts}
-        shapes, faces = [], []
+        shapes, faces, mask_heights = [], [], []
 
         def collect(obj, parent):
             if obj.TypeId == "App::Part":
@@ -23,6 +23,16 @@ def read_board(path):
                 return
             shape = obj.Shape.copy()
             shape.Placement = parent.multiply(shape.Placement)
+            # KiCad exports each mask as one open planar shell. FreeCAD may
+            # add a numeric suffix to the second instance of the same label.
+            if obj.Label.rstrip("0123456789").endswith("_soldermask"):
+                if (shape.ShapeType not in ("Face", "Shell") or len(shape.Faces) != 1
+                        or not isinstance(shape.Faces[0].Surface, Part.Plane)
+                        or shape.BoundBox.ZLength > 1e-6):
+                    raise ValueError("Unexpected solder mask geometry on " + obj.Label)
+                mask_heights.append(shape.BoundBox.ZMin)
+            elif not shape.Solids or not all(s.isClosed() for s in shape.Shells):
+                raise ValueError("Expected closed solids on " + obj.Label)
             palette = colours[obj.Name]
             if len(palette) == 1:
                 palette = palette * len(shape.Faces)
@@ -33,9 +43,10 @@ def read_board(path):
 
         for root in temp.RootObjects:
             collect(root, App.Placement())
+        if len(mask_heights) != 2 or abs(mask_heights[0] - mask_heights[1]) < 1e-6:
+            raise ValueError("Export both solder masks from KiCad with --include-soldermask.")
         board = Part.makeCompound(shapes)
-        if (len(board.Solids) < 2 or not board.isValid()
-                or not all(s.isClosed() for s in board.Shells)):
+        if len(board.Solids) < 2 or not board.isValid():
             raise ValueError("Export a solid PCB with components and pads from KiCad.")
         return board, faces
     finally:

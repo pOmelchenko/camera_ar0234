@@ -32,13 +32,18 @@ The assembly uses relative FreeCAD links for the mechanical parts. Their
 individual STEP files are exports for other tools. The PCB is a single
 imported snapshot. Make placement changes in KiCad.
 
+The board and assembly STEP files include the dark solder mask configured
+in KiCad (`#19272E`). Each side is a flat surface with openings for the
+exposed pads and holes. A solids-only import hides the mask. Keep surfaces
+and face colours enabled when opening the files.
+
 ### Refresh after a PCB change
 
 1. Save the PCB. From this `cad/` directory, run the following command
    with KiCad 10 and its stock 3D libraries installed.
 
    ```sh
-   kicad-cli pcb export step --grid-origin --include-pads --force \
+   kicad-cli pcb export step --grid-origin --include-pads --include-soldermask --force \
      -o step/pcb.step kicad/DECXIN-3478V1.kicad_pcb
    ```
 
@@ -48,10 +53,12 @@ imported snapshot. Make placement changes in KiCad.
    one undoable operation, preserves placement and records the file SHA-256
    on `PCB.SourceSHA256`. Run it after every export, even if the geometry
    did not change. KiCad can reorder STEP colour records and change the
-   timestamp. The macro leaves the assembly open for inspection.
-3. Check both board faces, mounting holes, connector, stack height and
-   clearances. Save the assembly. Select all five top-level objects and
-   export them together to `step/DECXIN-3478V1_assembly.step`.
+   timestamp. The macro requires two planar mask surfaces at different
+   heights and checks that the board and component shells are closed.
+3. Check both mask surfaces, exposed pads, mounting holes, connector, stack
+   height and clearances. Save the assembly. Select all five top-level
+   objects and export them together to `step/DECXIN-3478V1_assembly.step`.
+   Reopen the STEP and check the pad openings on both sides.
 
 For mechanical changes, edit the linked FCStd document and export its
 top-level part to the matching STEP file. Recompute the assembly and repeat
@@ -143,7 +150,8 @@ fixture exported with the complete camera. Physical fit and electrical
 qualification remain open.
 
 From the repository root, `python3 -m unittest discover -s tests -p test_cad.py`
-checks the PCB snapshot digest, relative links and separation of the board
-and mechanical models without CAD software.
+checks the PCB snapshot digest, relative links, mask opening counts in both
+STEP exports and separation of the board and mechanical models without CAD
+software.
 
 [Reference scope and acceptance](https://github.com/pOmelchenko/camera_ar0234/issues/7)

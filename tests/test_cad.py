@@ -19,6 +19,25 @@ class CameraAssemblyTests(unittest.TestCase):
         with ZipFile(FREECAD / "DECXIN-3478V1_assembly.FCStd") as archive:
             cls.document = ElementTree.fromstring(archive.read("Document.xml"))
 
+    def test_solder_mask_openings_survive_assembly_export(self):
+        def opening_counts(step):
+            # Each KiCad mask is a single open shell. Its face has one
+            # outer boundary and one inner boundary per opening.
+            faces = re.findall(rb"OPEN_SHELL\s*\('[^']*',\s*\((#\d+)\)\)", step)
+            self.assertEqual(len(faces), 2, "Expected front and back solder masks")
+            counts = []
+            for face in faces:
+                match = re.search(face + rb"\s*=\s*ADVANCED_FACE\s*\('[^']*',\s*\(([^)]+)\)", step)
+                self.assertIsNotNone(match)
+                counts.append(match[1].count(b"#") - 1)
+            self.assertGreater(min(counts), 0)
+            return sorted(counts)
+
+        board = (STEP / "pcb.step").read_bytes()
+        self.assertEqual(board.count(b"PRODUCT('DECXIN-3478V1_soldermask'"), 2)
+        assembly = (STEP / "DECXIN-3478V1_assembly.step").read_bytes()
+        self.assertEqual(opening_counts(assembly), opening_counts(board))
+
     def test_pcb_snapshot_matches_kicad_export(self):
         digest = self.document.find(
             "./ObjectData/Object[@name='PCB']/Properties/Property[@name='SourceSHA256']/String"
