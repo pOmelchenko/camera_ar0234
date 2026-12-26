@@ -32,13 +32,24 @@ The assembly uses relative FreeCAD links for the mechanical parts. Their
 individual STEP files are exports for other tools. The PCB is a single
 imported snapshot. Make placement changes in KiCad.
 
+The [front](../docs/vendor/module-front.png) and
+[back](../docs/vendor/module-back.png) photos show a near-black solder mask
+and white silkscreen. KiCad approximates the mask with `#19272E`. The seller
+gives no colour code. Openings in the mask expose the pads and holes.
+
+The KiCad reconstruction includes `DECXIN-3478V1` on the front and component
+outlines, pin markers and the `STRB`, `TRG` and `GND` labels on the back.
+The board and assembly STEP files store both the mask and the silkscreen
+as open surfaces. Enable surface import and face colours to see them.
+
 ### Refresh after a PCB change
 
 1. Save the PCB. From this `cad/` directory, run the following command
    with KiCad 10 and its stock 3D libraries installed.
 
    ```sh
-   kicad-cli pcb export step --grid-origin --include-pads --force \
+   kicad-cli pcb export step --grid-origin --include-pads \
+     --include-soldermask --include-silkscreen --force \
      -o step/pcb.step kicad/DECXIN-3478V1.kicad_pcb
    ```
 
@@ -48,10 +59,12 @@ imported snapshot. Make placement changes in KiCad.
    one undoable operation, preserves placement and records the file SHA-256
    on `PCB.SourceSHA256`. Run it after every export, even if the geometry
    did not change. KiCad can reorder STEP colour records and change the
-   timestamp. The macro leaves the assembly open for inspection.
-3. Check both board faces, mounting holes, connector, stack height and
-   clearances. Save the assembly. Select all five top-level objects and
-   export them together to `step/DECXIN-3478V1_assembly.step`.
+   timestamp. The macro requires a flat mask and silkscreen above it on
+   each side. It checks that the board and component shells are closed.
+3. Check the markings, exposed pads, mounting holes, connector, stack
+   height and clearances. Save the assembly. Select all five top-level
+   objects and export them together to `step/DECXIN-3478V1_assembly.step`.
+   Reopen the STEP and check the pad openings and white markings on both sides.
 
 For mechanical changes, edit the linked FCStd document and export its
 top-level part to the matching STEP file. Recompute the assembly and repeat
@@ -144,6 +157,7 @@ qualification remain open.
 
 From the repository root, `python3 -m unittest discover -s tests -p test_cad.py`
 checks the PCB snapshot digest, relative links and separation of the board
-and mechanical models without CAD software.
+and mechanical models without CAD software. It compares the mask openings
+and silkscreen face counts on each side across both STEP exports.
 
 [Reference scope and acceptance](https://github.com/pOmelchenko/camera_ar0234/issues/7)
