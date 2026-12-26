@@ -1,0 +1,70 @@
+"""Refresh the KiCad snapshot in the open DECXIN-3478V1 FreeCAD assembly."""
+from hashlib import sha256
+from pathlib import Path
+
+import FreeCAD as App
+import Import
+import Part
+
+
+def read_board(path):
+    """Flatten the imported hierarchy once, keeping STEP locations and face colours."""
+    temp = App.newDocument("PCBImport")
+    try:
+        parts = Import.insert(str(path), temp.Name)
+        temp.recompute()
+        colours = {obj.Name: rgb for obj, rgb in parts}
+        shapes, faces = [], []
+
+        def collect(obj, parent):
+            if obj.TypeId == "App::Part":
+                for child in obj.Group:
+                    collect(child, parent.multiply(obj.Placement))
+                return
+            shape = obj.Shape.copy()
+            shape.Placement = parent.multiply(shape.Placement)
+            palette = colours[obj.Name]
+            if len(palette) == 1:
+                palette = palette * len(shape.Faces)
+            if len(palette) != len(shape.Faces):
+                raise ValueError("Unexpected STEP colour data on " + obj.Label)
+            shapes.append(shape)
+            faces.extend(colour[:3] for colour in palette)
+
+        for root in temp.RootObjects:
+            collect(root, App.Placement())
+        board = Part.makeCompound(shapes)
+        if (len(board.Solids) < 2 or not board.isValid()
+                or not all(s.isClosed() for s in board.Shells)):
+            raise ValueError("Export a solid PCB with components and pads from KiCad.")
+        return board, faces
+    finally:
+        App.closeDocument(temp.Name)
+
+
+def refresh(doc):
+    if not doc or not doc.FileName or not hasattr(doc.getObject("PCB"), "SourceSHA256"):
+        raise ValueError("Activate DECXIN-3478V1_assembly.FCStd first.")
+    path = Path(doc.FileName).with_name("pcb.step")
+    digest = sha256(path.read_bytes()).hexdigest()
+    try:
+        board, colours = read_board(path)
+    finally:
+        App.setActiveDocument(doc.Name)
+    if len(board.Solids) < len(doc.PCB.Shape.Solids):
+        App.Console.PrintWarning("PCB solid count decreased. Check for missing models before saving.\n")
+    doc.openTransaction("Refresh KiCad PCB")
+    try:
+        location = doc.PCB.Placement
+        doc.PCB.Shape = board
+        doc.PCB.Placement = location
+        doc.PCB.ViewObject.DiffuseColor = colours
+        doc.PCB.SourceSHA256 = digest
+        doc.recompute()
+        doc.commitTransaction()
+    except Exception:
+        doc.abortTransaction()
+        raise
+
+
+refresh(App.ActiveDocument)

@@ -208,204 +208,6 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "DECXIN:Fisheye_200deg"
-		(layer "F.Cu")
-		(uuid "3f5dec8c-fca6-5983-8d67-0e21969be358")
-		(at 150 100)
-		(descr "DECXIN-3478V1 layout reference, Fisheye_200deg, estimated geometry only")
-		(property "Reference" "LENS1"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "fde19d30-88d0-4dae-ae97-5a6a897270cd")
-			(effects
-				(font
-					(size 0.5 0.5)
-					(thickness 0.08)
-				)
-			)
-		)
-		(property "Value" "Fisheye_200deg"
-			(at 0 0.8 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "fa9c4445-f4c3-4249-8117-d48dd0de4b7c")
-			(effects
-				(font
-					(size 0.5 0.5)
-					(thickness 0.08)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "4d2e8fe6-127c-423b-aca7-acf2adcb1a82")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "37343302-e4a6-4f72-9d68-8c9e7f758c53")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(attr board_only exclude_from_pos_files exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_circle
-			(center 0 0)
-			(end 5.28 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "6075d058-f89c-471a-945c-a8d43663974a")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 7 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "18ba71df-5b99-49be-90d9-67b3914e5c3c")
-		)
-		(embedded_fonts no)
-		(model "${KIPRJMOD}/models/Fisheye_200deg.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
-	(footprint "DECXIN:M12_holder"
-		(layer "F.Cu")
-		(uuid "8e883535-d3c4-5492-b858-27476a630f43")
-		(at 150 100)
-		(descr "DECXIN-3478V1 layout reference, M12_holder, estimated geometry only")
-		(property "Reference" "MH1"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "57354790-7f86-41f7-90b2-c13846572050")
-			(effects
-				(font
-					(size 0.5 0.5)
-					(thickness 0.08)
-				)
-			)
-		)
-		(property "Value" "M12_holder"
-			(at 0 0.8 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "a615d591-427f-4e0c-b281-996fb48e2dc4")
-			(effects
-				(font
-					(size 0.5 0.5)
-					(thickness 0.08)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "ff90937a-1ed2-4111-b641-422c58d5f031")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "96190ea6-8a79-4831-866e-9afee7b86c48")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(attr board_only exclude_from_pos_files exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_rect
-			(start -9 -9)
-			(end 9 9)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "4f0f9faa-2cb6-4e9b-8443-a48221e9aa46")
-		)
-		(fp_circle
-			(center -10 0)
-			(end -8.09 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "379e4243-264f-4ded-b828-d2f0c92879cb")
-		)
-		(fp_circle
-			(center 0 0)
-			(end 7.23 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "7008f41f-3c17-4b5f-a5df-5e09e15bee09")
-		)
-		(fp_circle
-			(center 10 0)
-			(end 11.91 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "0df552ab-2909-4c67-94b0-6ea39bfde944")
-		)
-		(embedded_fonts no)
-		(model "${KIPRJMOD}/models/M12_holder.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
 	(footprint "DECXIN:AR0234_envelope"
 		(layer "F.Cu")
 		(uuid "92263a36-2e0c-5690-b303-e74b120c5767")
@@ -2860,11 +2662,11 @@
 			)
 		)
 	)
-	(footprint "DECXIN:Holder_screw"
+	(footprint "DECXIN:Holder_mount_D1.88"
 		(layer "B.Cu")
 		(uuid "36857b63-d1ba-56c7-8893-14f500ee8992")
 		(at 160 100)
-		(descr "DECXIN-3478V1 layout reference, Holder_screw, estimated geometry only")
+		(descr "DECXIN-3478V1 holder mounting hole, estimated drill and annulus")
 		(property "Reference" "H6"
 			(at 0 0 0)
 			(layer "B.Fab")
@@ -2878,7 +2680,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "Holder_screw"
+		(property "Value" "Holder_mount_D1.88"
 			(at 0 0.8 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -2935,17 +2737,6 @@
 			(uuid "e9e12a5d-17c7-4d66-b5f2-def2f98c94de")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/models/Holder_screw.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "B.Cu")
@@ -8804,11 +8595,11 @@
 			)
 		)
 	)
-	(footprint "DECXIN:Holder_screw"
+	(footprint "DECXIN:Holder_mount_D1.88"
 		(layer "B.Cu")
 		(uuid "c0087415-2bf0-5d65-95c5-b630183fa429")
 		(at 140 100)
-		(descr "DECXIN-3478V1 layout reference, Holder_screw, estimated geometry only")
+		(descr "DECXIN-3478V1 holder mounting hole, estimated drill and annulus")
 		(property "Reference" "H5"
 			(at 0 0 0)
 			(layer "B.Fab")
@@ -8822,7 +8613,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "Holder_screw"
+		(property "Value" "Holder_mount_D1.88"
 			(at 0 0.8 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -8879,17 +8670,6 @@
 			(uuid "1de007e8-6828-4dfc-8fda-c640ca7b0e35")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/models/Holder_screw.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
 	)
 	(footprint "Package_TO_SOT_SMD:SOT-23-5"
 		(layer "B.Cu")

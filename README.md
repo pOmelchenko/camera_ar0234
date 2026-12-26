@@ -32,22 +32,21 @@
 
 ## CAD and KiCad
 
-Use the **DECXIN-3478V1 with the 200° lens** for preliminary enclosure and
-carrier layout. The assembly includes the estimated M12 holder and lens,
-the 22-contact MIPI connector, mounting hardware and rear components.
+For enclosure layout, download the [complete camera STEP](cad/models/DECXIN-3478V1_assembly.step).
+For editing, keep the [CAD directory](cad/) together. KiCad owns the board
+and electronics. FreeCAD combines their STEP export with the mechanical parts.
 
-| Task | File |
-| --- | --- |
-| Import the complete camera into a mechanical assembly | [STEP](cad/models/DECXIN-3478V1_assembly.step) |
-| Inspect or hide individual parts | [FreeCAD](cad/models/DECXIN-3478V1_assembly.FCStd) |
-| Edit the component placement or inspect J1 and J2 | [KiCad project](cad/DECXIN-3478V1.kicad_pro) · [PCB](cad/DECXIN-3478V1.kicad_pcb) · [Interface schematic](cad/DECXIN-3478V1.kicad_sch) |
+| Component | Editable source | STEP |
+| --- | --- | --- |
+| PCB, sensor and electronics | [KiCad project](cad/DECXIN-3478V1.kicad_pro) · [PCB](cad/DECXIN-3478V1.kicad_pcb) · [External contacts](cad/DECXIN-3478V1.kicad_sch) | [Board](cad/models/pcb.step) |
+| M12 holder | [FreeCAD](cad/models/M12_holder.FCStd) | [Holder](cad/models/M12_holder.step) |
+| 200° lens | [FreeCAD](cad/models/Fisheye_200deg.FCStd) | [Lens](cad/models/Fisheye_200deg.step) |
+| Screw and washer | [FreeCAD](cad/models/Holder_screw.FCStd) | [Fastener](cad/models/Holder_screw.step) |
+| Complete camera | [FreeCAD assembly](cad/models/DECXIN-3478V1_assembly.FCStd) | [Assembly](cad/models/DECXIN-3478V1_assembly.step) |
 
-Open the [complete CAD directory](cad/) with KiCad 10 and its standard
-footprint and 3D model libraries. The standalone STEP and FreeCAD assemblies
-work independently of KiCad.
-These files reconstruct the module from the seller drawing and photographs.
-The internal circuit and routing are unknown. Check the [dimensions,
-assumptions and carrier footprint](cad/README.md) before using the model.
+These are estimates from seller material. The internal circuit and routing
+are unknown. See the [refresh instructions and model limits](cad/README.md)
+before changing the board or relying on clearances.
 
 ## Найти нужное
 

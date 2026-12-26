@@ -5,20 +5,64 @@ carrier. The geometry is an unofficial reconstruction. **Measure the actual
 module before machining or fabricating a board.** The internal schematic,
 component values, production land patterns and routing are unknown.
 
-## Mechanical assembly
+## Sources and exports
 
-Import the [STEP assembly](models/DECXIN-3478V1_assembly.step) or open the
-[FreeCAD document](models/DECXIN-3478V1_assembly.FCStd). FreeCAD groups the
-static solids by function so you can hide the optics, connector or fasteners.
-The origin is the centre of the rear PCB face. The lens faces +Z and the
-ribbon exits towards −Y. All dimensions below are in millimetres.
+The [complete STEP](models/DECXIN-3478V1_assembly.step) is self-contained.
+To edit the [FreeCAD assembly](models/DECXIN-3478V1_assembly.FCStd), keep
+the four FCStd files together in [models/](models/). Its five top-level
+objects are the imported PCB, the holder, the lens and two fasteners.
+
+| Source | Contents | Exchange file |
+| --- | --- | --- |
+| [KiCad PCB](DECXIN-3478V1.kicad_pcb) | Board, pads, mounting holes, sensor, J1 and rear electronics | [pcb.step](models/pcb.step) |
+| [M12 holder](models/M12_holder.FCStd) | Flange, sensor recess, mounting ears and barrel seat | [M12_holder.step](models/M12_holder.step) |
+| [200° lens](models/Fisheye_200deg.FCStd) | Revolved barrel and retainer, glass and aperture | [Fisheye_200deg.step](models/Fisheye_200deg.step) |
+| [Fastener](models/Holder_screw.FCStd) | One screw and washer, linked twice | [Holder_screw.step](models/Holder_screw.step) |
+
+The assembly uses relative FreeCAD links for the mechanical parts. Their
+individual STEP files are exports for other tools. The PCB is a single
+imported snapshot. Make placement changes in KiCad.
+
+### Refresh after a PCB change
+
+1. Save the PCB. From this `cad/` directory, run the following command
+   with KiCad 10 and its stock 3D libraries installed.
+
+   ```sh
+   kicad-cli pcb export step --grid-origin --include-pads --force \
+     -o models/pcb.step DECXIN-3478V1.kicad_pcb
+   ```
+
+2. Open the assembly in FreeCAD and make its document active. Run
+   [RefreshPCB.FCMacro](RefreshPCB.FCMacro) via **Macro → Macros**.
+   It reads the adjacent `pcb.step`, replaces the PCB shape and colours in
+   one undoable operation, preserves placement and records the file SHA-256
+   on `PCB.SourceSHA256`. Run it after every export, even if the geometry
+   did not change. KiCad can reorder STEP colour records and change the
+   timestamp. The macro leaves the assembly open for inspection.
+3. Check both board faces, mounting holes, connector, stack height and
+   clearances. Save the assembly. Select all five top-level objects and
+   export them together to `models/DECXIN-3478V1_assembly.step`.
+
+For mechanical changes, edit the linked FCStd document and export its
+top-level part to the matching STEP file. Recompute the assembly and repeat
+step 3. The carrier footprint uses the complete assembly STEP.
+
+### Datums and limits
+
+All dimensions are in millimetres. The lens faces +Z and the ribbon exits
+towards −Y. The KiCad grid origin is the optical centre at (150, 100).
+The exported holder pads span Z = −0.04 to +1.55. The assembly shifts the
+PCB by +0.04 in Z so the washers seat at Z = 0 and the holder and lens
+origins sit at Z = 1.59. Both screw axes are at X = ±10, Y = 0.
+Recheck these placements if the stackup or export settings change.
 
 | Feature | Basis and limits |
 | --- | --- |
 | PCB | The [seller drawing](../docs/vendor/dimensions-and-pinout.png) shows a 32 × 32 board, four Ø2 corner holes on 28 × 28 centres and 20 between holder screws. The model uses a 1.6 board thickness. |
 | Optics | The drawing illustrates a 123° lens. The [selected 200° variant](../docs/vendor/ordered-200-degree-lens.png) has a different profile. The model assumes a nominal M12 mount, Ø14 front ring and 14 projection above the PCB. Threads and optical performance are outside the model. |
 | Rear | The [rear photograph](../docs/vendor/module-back.png) guides component placement. The closed FPC socket projects an estimated 2 below the board. Allow extra room for latch movement, ribbon insertion and cable bend. |
-| Overall | The STEP bounds are 32 × 32.1 × 17.6 including the closed latch. These are model dimensions. The seller's nominal 22 height has not been verified for the selected lens. |
+| Overall | The assembly STEP measures 32 × 32.1 × 17.635 including the closed latch. The seller's nominal 22 height has not been verified for the selected lens. |
 
 ## KiCad
 
@@ -45,15 +89,11 @@ and placement files. Their pads have no assigned nets.
 | U2, U3, U4 | `Package_TO_SOT_SMD` | SOT-23-5 for U2 and U3, SOT-23-6 for U4 |
 | Y1 | `Crystal` | 3225 four-pad outline for the part marked 24.000. Its circuit is unknown. |
 
-The [local library](DECXIN.pretty/) retains the sensor envelope, lens, holder,
-fasteners, plated mounting holes, J1, J2 and the complete carrier footprint.
-The stock Ø2 hole lacks the modelled annulus. The 22-contact FPC candidates
-have different anchor locations. Local [models](models/) resolve through
-`${KIPRJMOD}`.
-
-The KiCad layout moves some rear parts by up to 0.27 mm from the photo-based
-FreeCAD and STEP assemblies to accommodate stock pads and courtyards. The
-mounting pattern, optics and connector positions match those assemblies.
+The [local library](DECXIN.pretty/) retains the sensor envelope, the two
+mounting hole patterns, J1, J2 and the separate carrier footprint. H5 and H6
+provide plated holes for the holder. Only the FreeCAD assembly adds screws,
+the holder and lens. The stock Ø2 hole lacks the modelled annulus and the
+22-contact FPC candidates have different anchor locations.
 The two-layer stackup and 0.20 copper-to-edge constraint are modelling choices.
 
 ### External contacts
@@ -73,8 +113,8 @@ individual contacts without assuming measured continuity.
 
 ### Place the complete camera on a carrier
 
-1. Copy `DECXIN.pretty/` and `models/` into the carrier project directory.
-   The footprints resolve models relative to `${KIPRJMOD}`.
+1. Copy `DECXIN.pretty/` and `models/DECXIN-3478V1_assembly.step` into the
+   carrier project, keeping the `models/` folder under `${KIPRJMOD}`.
 2. Register `DECXIN.pretty` as a project footprint library. Place
    [DECXIN-3478V1_Mount_4mm](DECXIN.pretty/DECXIN-3478V1_Mount_4mm.kicad_mod)
    on the front side. This mechanical footprint adds four non-plated Ø2
@@ -85,12 +125,15 @@ individual contacts without assuming measured continuity.
 
 ## Offline checks
 
-The FreeCAD and STEP assemblies each contain 292 closed solids with matching
-bounds and volume. KiCad 10.0.9 passed ERC, DRC and schematic parity checks.
-The exported netlist matches the 22 J1 contacts and three J2 positions.
-The PCB exported to STEP with stock and local models. A separate carrier
-fixture exported with the complete camera assembly.
-These checks cover file integrity and placement. Physical fit and electrical
+KiCad 10.0.9 passed ERC, DRC and schematic parity checks. The netlist matches
+the 22 J1 contacts and three J2 positions. FreeCAD 26.3 imported all 279 PCB
+solids. The complete STEP matched the 289 solids in the linked assembly.
+The five assembly members had no volumetric clashes. A separate carrier
+fixture exported with the complete camera. Physical fit and electrical
 qualification remain open.
+
+From the repository root, `python3 -m unittest discover -s tests -p test_cad.py`
+checks the PCB snapshot digest, relative links and separation of the board
+and mechanical models without CAD software.
 
 [Reference scope and acceptance](https://github.com/pOmelchenko/camera_ar0234/issues/7)
