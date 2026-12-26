@@ -22,12 +22,41 @@ ribbon exits towards −Y. All dimensions below are in millimetres.
 
 ## KiCad
 
-Open [DECXIN-3478V1.kicad_pro](DECXIN-3478V1.kicad_pro) with this directory
-intact. The [PCB](DECXIN-3478V1.kicad_pcb) uses local [footprints](DECXIN.pretty/)
-and [3D models](models/). In the PCB Editor, inspect F.Fab and B.Fab for
-placement or press **Alt+3** for the 3D view. The lens faces F.Cu. Parts
-marked MP represent unidentified packages. The two-layer stackup and
-0.20 copper-to-edge constraint are modelling choices.
+Open [DECXIN-3478V1.kicad_pro](DECXIN-3478V1.kicad_pro) in KiCad 10 with
+the default global footprint libraries and the standard 3D models installed.
+Keep this directory intact. In the [PCB Editor](DECXIN-3478V1.kicad_pcb),
+inspect F.Fab and B.Fab for placement or press **Alt+3** for the 3D view.
+The lens faces F.Cu. If standard models are missing, check that
+`KICAD10_3DMODEL_DIR` points to the directory containing the `.3dshapes` folders.
+
+### Footprint selection
+
+The board uses seven stock footprints for 55 rear components. The choices
+below approximate the package outlines in the [rear photograph](../docs/vendor/module-back.png).
+The reference designators, package functions and pin 1 markings on these
+parts are modelling assumptions. They are excluded from the schematic, BOM
+and placement files. Their pads have no assigned nets.
+
+| Board references | KiCad library | Package used for layout |
+| --- | --- | --- |
+| MP1–MP7, MP8–MP36 | `Capacitor_SMD` | 0603 (1608 metric), 0402 (1005 metric) respectively |
+| MP37 | `Inductor_SMD` | 1206 (3216 metric) for the large dark package |
+| MP38–MP51 | `Resistor_SMD` | 0402 (1005 metric) |
+| U2, U3, U4 | `Package_TO_SOT_SMD` | SOT-23-5 for U2 and U3, SOT-23-6 for U4 |
+| Y1 | `Crystal` | 3225 four-pad outline for the part marked 24.000. Its circuit is unknown. |
+
+The [local library](DECXIN.pretty/) retains the sensor envelope, lens, holder,
+fasteners, plated mounting holes, J1, J2 and the complete carrier footprint.
+The stock Ø2 hole lacks the modelled annulus. The 22-contact FPC candidates
+have different anchor locations. Local [models](models/) resolve through
+`${KIPRJMOD}`.
+
+The KiCad layout moves some rear parts by up to 0.27 mm from the photo-based
+FreeCAD and STEP assemblies to accommodate stock pads and courtyards. The
+mounting pattern, optics and connector positions match those assemblies.
+The two-layer stackup and 0.20 copper-to-edge constraint are modelling choices.
+
+### External contacts
 
 The [interface schematic](DECXIN-3478V1.kicad_sch) maps the logical camera
 symbol A1 to the [external contacts](../docs/reference/pinout.md). Only J1
@@ -59,7 +88,8 @@ individual contacts without assuming measured continuity.
 The FreeCAD and STEP assemblies each contain 292 closed solids with matching
 bounds and volume. KiCad 10.0.9 passed ERC, DRC and schematic parity checks.
 The exported netlist matches the 22 J1 contacts and three J2 positions.
-The PCB and a separate carrier fixture both exported with the local models.
+The PCB exported to STEP with stock and local models. A separate carrier
+fixture exported with the complete camera assembly.
 These checks cover file integrity and placement. Physical fit and electrical
 qualification remain open.
 
